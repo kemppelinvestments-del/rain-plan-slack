@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rain Plan: a Slack slash command</title>
+<style>body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f6f4ee;color:#1d2a24}main{max-width:820px;margin:0 auto;padding:24px}
+.warn{background:#fff3d6;border:1px solid #e8c36a;border-radius:10px;padding:10px 14px;font-size:15px}
+.slack{background:#fff;border:1px solid #ddd;border-radius:10px;padding:14px;margin-top:12px}.slack h3{margin:0 0 6px}pre{background:#f3f3f3;padding:10px;border-radius:6px;font-size:13px;overflow:auto}
+code{background:#eee;padding:1px 5px;border-radius:4px}input{font:inherit;padding:6px;border:1px solid #ccc;border-radius:6px}button{font:inherit;padding:6px 12px;border:0;border-radius:6px;background:#1f6b4f;color:#fff}</style></head><body><main>
+<h1>Rain Plan</h1><p>A Slack app with one job: <code>/rainplan [town]</code> posts the next 12 hours of rain chances and the dry windows for outdoor work (mowing, site repairs, hookup fixes). Defaults to Jonesville, NC.</p>
+<p class="warn"><b>Status:</b> the endpoint is live and verifies Slack's request signature, but the app is <b>not installed in a Slack workspace yet</b>. The box below is a preview of the same reply built from the live forecast, shown on this page, not a Slack screenshot.</p>
+<p><b>Scope:</b> only <code>commands</code>. The reply goes back as the slash command's own response (<code>in_channel</code>), so the app needs no <code>chat:write</code>, no channel reading and no user data.</p>
+<div><input id="p" placeholder="Town (optional)"> <button id="b">Preview reply</button></div>
+<div class="slack" id="out">Loading…</div>
+<h2>Install it (Slack developer sandbox)</h2><ol><li>api.slack.com/apps → Create New App → From a manifest → paste <a href="https://github.com/kemppelinvestments-del/rain-plan-slack/blob/main/manifest.yml">manifest.yml</a>.</li><li>Basic Information → copy the Signing Secret into the Vercel env var <code>SLACK_SIGNING_SECRET</code>, then redeploy.</li><li>Install to the sandbox workspace and run <code>/rainplan</code> in a channel.</li></ol>
+<p><a href="https://github.com/kemppelinvestments-del/rain-plan-slack">Source on GitHub</a> · Built by Carter Kemppel with an AI coding agent. Forecast data: Open-Meteo.</p>
+<script>
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const md=s=>esc(s).replace(/\*([^*]+)\*/g,'<b>$1</b>');
+async function load(){const r=await fetch('/api/rainplan?place='+encodeURIComponent(document.getElementById('p').value));const j=await r.json();
+document.getElementById('out').innerHTML=(j.blocks||[{type:'section',text:{text:j.text}}]).map(b=>b.type==='header'?`<h3>${esc(b.text.text)}</h3>`:b.type==='context'?`<p style="color:#666;font-size:13px">${md(b.elements[0].text)}</p>`:b.text.text.startsWith('```')?`<pre>${esc(b.text.text.slice(3,-3))}</pre>`:`<p>${md(b.text.text).replace(/\n/g,'<br>')}</p>`).join('')+'<p style="font-size:12px;color:#999">Preview (not posted to Slack)</p>'}
+document.getElementById('b').onclick=load;load();
+</script></main></body></html>

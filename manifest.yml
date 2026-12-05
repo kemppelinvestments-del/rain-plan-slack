@@ -1,0 +1,22 @@
+display_information:
+  name: Rain Plan
+  description: Posts the next 12 hours of rain chances and the dry windows for outdoor work.
+  background_color: "#1f6b4f"
+features:
+  bot_user:
+    display_name: Rain Plan
+    always_online: false
+  slash_commands:
+    - command: /rainplan
+      url: https://rain-plan-slack.vercel.app/api/rainplan
+      description: Rain chances and dry work windows for the next 12 hours
+      usage_hint: "[town, optional: defaults to Jonesville, NC]"
+      should_escape: false
+oauth_config:
+  scopes:
+    bot:
+      - commands
+settings:
+  org_deploy_enabled: false
+  socket_mode_enabled: false
+  token_rotation_enabled: false
